@@ -65,6 +65,7 @@ final class DeskdriftDelegate: NSObject, NSApplicationDelegate {
         if statusPopover.isShown {
             statusPopover.performClose(nil)
         } else {
+            NSApp.activate()
             statusPopover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         }
     }
