@@ -21,18 +21,25 @@ struct DeskdriftApp: App {
                     .disabled(!delegate.session.isRunning)
             }
         }
-
+        MenuBarExtra {
+            SessionMenu(session: delegate.session)
+        } label: {
+            Image("DeskdriftLogo")
+                .renderingMode(.template)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 18, height: 18)
+                .accessibilityLabel("Deskdrift")
+        }
+        .menuBarExtraStyle(.window)
     }
 }
 
 @MainActor
 final class DeskdriftDelegate: NSObject, NSApplicationDelegate {
     let session = Session(desktop: MacDesktop())
-    private var statusItem: NSStatusItem?
-    private let statusPopover = NSPopover()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        installStatusItem()
         let center = NSWorkspace.shared.notificationCenter
         center.addObserver(self, selector: #selector(desktopWentAway), name: NSWorkspace.willSleepNotification, object: nil)
         center.addObserver(self, selector: #selector(desktopWentAway), name: NSWorkspace.screensDidSleepNotification, object: nil)
@@ -41,34 +48,6 @@ final class DeskdriftDelegate: NSObject, NSApplicationDelegate {
             self, selector: #selector(desktopWentAway), name: .init("com.apple.screenIsLocked"), object: nil
         )
         session.connect()
-    }
-
-    private func installStatusItem() {
-        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        guard let button = item.button, let image = NSImage(named: "DeskdriftLogo") else { return }
-        image.size = NSSize(width: 18, height: 18)
-        image.isTemplate = true
-        button.image = image
-        button.imageScaling = .scaleProportionallyDown
-        button.toolTip = "Deskdrift"
-        button.target = self
-        button.action = #selector(toggleStatusPopover)
-        statusPopover.behavior = .transient
-        statusPopover.animates = true
-        statusPopover.contentSize = NSSize(width: 414, height: 510)
-        statusPopover.contentViewController = NSHostingController(rootView: SessionMenu(session: session))
-        statusItem = item
-    }
-
-    @objc private func toggleStatusPopover() {
-        guard let button = statusItem?.button else { return }
-        if statusPopover.isShown {
-            statusPopover.performClose(nil)
-        } else {
-            NSApp.activate()
-            statusPopover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
-            statusPopover.contentViewController?.view.window?.orderFrontRegardless()
-        }
     }
 
     func applicationDidBecomeActive(_ notification: Notification) { session.refreshAccess() }
