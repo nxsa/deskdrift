@@ -110,7 +110,7 @@
             buildSettings = {
                 PRODUCT_NAME = "Deskdrift";
                 PRODUCT_MODULE_NAME = Deskdrift;
-                PRODUCT_BUNDLE_IDENTIFIER = local.timeoff.desktop;
+                PRODUCT_BUNDLE_IDENTIFIER = com.cadmus.deskdrift;
                 INFOPLIST_KEY_CFBundleDisplayName = "Deskdrift";
                 INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
                 ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -126,7 +126,7 @@
             buildSettings = {
                 PRODUCT_NAME = "Deskdrift";
                 PRODUCT_MODULE_NAME = Deskdrift;
-                PRODUCT_BUNDLE_IDENTIFIER = local.timeoff.desktop;
+                PRODUCT_BUNDLE_IDENTIFIER = com.cadmus.deskdrift;
                 INFOPLIST_KEY_CFBundleDisplayName = "Deskdrift";
                 INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
                 ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -137,8 +137,8 @@
             };
             name = Release;
         };
-        A10000000000000000000034 /* Tests Debug */ = { isa = XCBuildConfiguration; buildSettings = { PRODUCT_NAME = DeskdriftTests; PRODUCT_BUNDLE_IDENTIFIER = local.timeoff.tests; }; name = Debug; };
-        A10000000000000000000035 /* Tests Release */ = { isa = XCBuildConfiguration; buildSettings = { PRODUCT_NAME = DeskdriftTests; PRODUCT_BUNDLE_IDENTIFIER = local.timeoff.tests; }; name = Release; };
+        A10000000000000000000034 /* Tests Debug */ = { isa = XCBuildConfiguration; buildSettings = { PRODUCT_NAME = DeskdriftTests; PRODUCT_BUNDLE_IDENTIFIER = com.cadmus.deskdrift.tests; }; name = Debug; };
+        A10000000000000000000035 /* Tests Release */ = { isa = XCBuildConfiguration; buildSettings = { PRODUCT_NAME = DeskdriftTests; PRODUCT_BUNDLE_IDENTIFIER = com.cadmus.deskdrift.tests; }; name = Release; };
     };
     rootObject = A10000000000000000000001;
 }
