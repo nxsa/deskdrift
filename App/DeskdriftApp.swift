@@ -67,6 +67,7 @@ final class DeskdriftDelegate: NSObject, NSApplicationDelegate {
         } else {
             NSApp.activate()
             statusPopover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+            statusPopover.contentViewController?.view.window?.orderFrontRegardless()
         }
     }
 
