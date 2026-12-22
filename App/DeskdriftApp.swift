@@ -24,14 +24,18 @@ struct DeskdriftApp: App {
         MenuBarExtra {
             SessionMenu(session: delegate.session)
         } label: {
-            Image("DeskdriftLogo")
+            Image(nsImage: menuBarIcon)
                 .renderingMode(.template)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 18, height: 18)
                 .accessibilityLabel("Deskdrift")
         }
         .menuBarExtraStyle(.window)
+    }
+
+    private var menuBarIcon: NSImage {
+        guard let image = NSImage(named: "DeskdriftLogo") else { return NSImage() }
+        image.size = NSSize(width: 18, height: 18)
+        image.isTemplate = true
+        return image
     }
 }
 
