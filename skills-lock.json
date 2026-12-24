@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "swiftui": {
+      "commit": "4988280b091cdd6ff4f9ffa0ab05ea119eae641d",
+      "computedHash": "e565bd1c123c9c8b4d96b6042aba6f371c20d6ef4df869765d3692361d2285e5",
+      "skillPath": "skills/swiftui/SKILL.md",
+      "source": "FradSer/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
