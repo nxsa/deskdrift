@@ -10,7 +10,7 @@ For desktop actions, click **Open Settings** and enable **Deskdrift** under **Pr
 
 | Action | Behavior |
 | --- | --- |
-| Move pointer | Glides to a random nearby point on the current display, easing in and out along a gentle curve. Moving your mouse interrupts the glide. |
+| Move pointer | Glides to a random nearby point on the current display along a gentle curve. With Reduce Motion enabled, the glide is shorter and follows a straight path. Moving your mouse interrupts the glide. |
 | Scroll | Alternates three lines down and three lines up. |
 | Tap Shift | Presses and releases Shift. |
 | Click pointer | Single-clicks at the current pointer position, outside Deskdrift’s own windows. |
@@ -21,7 +21,7 @@ Selected actions take turns at the chosen interval and wait for five seconds of 
 
 ## Build and test
 
-Open **Deskdrift.xcodeproj** in Xcode 16 or later. Choose the **Deskdrift** scheme and **My Mac**, then press **⌘R** to run or **⌘U** to test. The project uses Apple frameworks and local signing.
+Open **Deskdrift.xcodeproj** in Xcode 16 or later. Choose the **Deskdrift** scheme and **My Mac**, then press **⌘R** to run or **⌘U** to test. The project uses automatic Apple Development signing. For your own builds, select your team in Signing & Capabilities. Keep the same team, signing identity and bundle identifier across updates so macOS can recognize Deskdrift for Accessibility. Switching from an ad hoc build may require granting access again.
 
 To build the release app from this folder, run
 

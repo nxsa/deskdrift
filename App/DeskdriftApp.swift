@@ -10,7 +10,7 @@ struct DeskdriftApp: App {
             Dashboard(session: delegate.session)
         }
         .windowStyle(.hiddenTitleBar)
-        .defaultSize(width: 620, height: 625)
+        .defaultSize(width: 662, height: 625)
         .windowResizability(.contentMinSize)
         .commands {
             CommandMenu("Session") {
@@ -71,12 +71,22 @@ final class DeskdriftDelegate: NSObject, NSApplicationDelegate {
 struct SessionMenu: View {
     let session: Session
     @Environment(\.openWindow) private var openWindow
+    @State private var settingsExpanded = false
+
+    private var needsAccess: Bool {
+        !session.hasAccess && !session.preferences.actions.isEmpty
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 15) {
+        VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 8) {
                 Image("DeskdriftLogo").resizable().scaledToFit().frame(width: 17, height: 17)
                 Text("Deskdrift").font(.headline)
+                if session.isRunning {
+                    Circle().fill(Color.green).frame(width: 6, height: 6)
+                        .accessibilityHidden(true)
+                    Text("Running").font(.caption).foregroundStyle(.secondary)
+                }
                 Spacer()
                 Menu {
                     Button("Open Deskdrift") { showWindow() }
@@ -90,42 +100,65 @@ struct SessionMenu: View {
                 .accessibilityLabel("Deskdrift options")
             }
             HStack(spacing: 12) {
+                SessionClock(elapsedSeconds: session.elapsed)
+                    .frame(width: 44, height: 44)
+                    .background { Image("FigmaClockFace").renderingMode(.original).resizable() }
+                    .overlay { Circle().strokeBorder(Palette.line) }
+                    .accessibilityHidden(true)
                 Text(clockText(session.displaySeconds))
-                    .font(.system(size: 27, weight: .medium, design: .rounded))
+                    .font(.system(size: 36, weight: .medium, design: .rounded))
                     .monospacedDigit()
-                Spacer()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.65)
+                    .accessibilityLabel(session.displayLength == .unlimited ? "Elapsed time" : "Time remaining")
+                    .accessibilityValue(Text(clockText(session.displaySeconds)))
+                Spacer(minLength: 0)
                 Button {
                     if session.isRunning { session.stop() } else { session.start() }
                 } label: {
                     Label(session.isRunning ? "Stop session" : "Start session",
                           systemImage: session.isRunning ? "stop.fill" : "play.fill")
                         .font(.headline)
-                        .padding(.horizontal, 15).padding(.vertical, 9)
-                        .foregroundStyle(Palette.forest)
-                        .background(Palette.mint, in: Capsule())
+                        .foregroundStyle(Palette.ink)
+                        .frame(width: 144, height: 40)
+                        .contentShape(Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(SessionControlStyle(kind: .action))
             }
-            MenuSessionSettings(session: session)
-            Divider()
-            HStack {
-                Text(session.isRunning ? session.message : "Ready when you are")
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .accessibilityLabel(session.isRunning ? session.message : "Ready when you are")
-                Spacer(minLength: 4)
-                Button("Open app") { showWindow() }
-                    .controlSize(.small)
-                    .buttonStyle(.plain)
+            if session.isRunning {
+                DisclosureGroup("Session settings", isExpanded: $settingsExpanded) {
+                    MenuSessionSettings(session: session)
+                        .padding(.top, 10)
+                }
+            } else {
+                MenuSessionSettings(session: session)
             }
-            .font(.caption)
-            .foregroundStyle(.secondary)
+            if needsAccess || !session.message.isEmpty {
+                Divider()
+                HStack(spacing: 8) {
+                    if needsAccess {
+                        Image(systemName: "accessibility").accessibilityHidden(true)
+                    }
+                    Text(session.message.isEmpty ? "Desktop actions need Accessibility access." : session.message)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if needsAccess {
+                        Spacer(minLength: 0)
+                        Button("Open Settings") { AccessibilitySettings.open() }
+                            .controlSize(.small)
+                    }
+                }
+            }
         }
-        .padding(16)
-        .frame(width: 382)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
-        .overlay { RoundedRectangle(cornerRadius: 20).strokeBorder(Palette.line) }
-        .onAppear { session.refreshAccess() }
+        .padding(18)
+        .frame(width: 400)
+        .fixedSize(horizontal: false, vertical: true)
+        .onAppear {
+            settingsExpanded = false
+            session.refreshAccess()
+        }
+        .onChange(of: session.isRunning) { settingsExpanded = false }
     }
 
     private func showWindow() {
@@ -136,34 +169,14 @@ struct SessionMenu: View {
 
 private struct MenuSessionSettings: View {
     @Bindable var session: Session
-    private let columns = [GridItem(.flexible(), spacing: 17), GridItem(.flexible(), spacing: 17)]
-
-    private func label(for action: DesktopAction) -> String {
-        switch action {
-        case .move: "Move"
-        case .scroll: "Scroll"
-        case .shift: "Shift"
-        case .click: "Click"
-        case .tabs: "Tabs"
-        case .apps: "Apps"
-        }
-    }
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 20), count: 2)
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 12) {
-                settingPicker("Duration", symbol: "hourglass", selection: $session.preferences.length) {
-                    ForEach(SessionLength.allCases) { Text($0.title).tag($0) }
-                }
-                settingPicker("Interval", symbol: "metronome", selection: $session.preferences.pace) {
-                    ForEach(Pace.allCases) { Text($0.title).tag($0) }
-                }
-                .disabled(session.preferences.actions.isEmpty)
-            }
-            .disabled(session.isRunning)
+            SessionPickers(preferences: $session.preferences, running: session.isRunning, compact: true)
             Divider()
             Text("Desktop actions").font(.subheadline.weight(.semibold))
-            LazyVGrid(columns: columns, alignment: .leading, spacing: 10) {
+            LazyVGrid(columns: columns, alignment: .leading, spacing: 12) {
                 ForEach(DesktopAction.allCases) { action in
                     Toggle(isOn: Binding(
                         get: { session.preferences.actions.contains(action) },
@@ -172,11 +185,17 @@ private struct MenuSessionSettings: View {
                             else { session.preferences.actions.remove(action) }
                         }
                     )) {
-                        Label(label(for: action), systemImage: action.symbol)
-                            .labelStyle(.titleAndIcon)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                        HStack(spacing: 6) {
+                            Image(systemName: action.symbol)
+                                .frame(width: 16)
+                                .foregroundStyle(.secondary)
+                                .accessibilityHidden(true)
+                            Text(action.title)
+                                .font(.system(size: 12))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.9)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .toggleStyle(.switch)
                     .controlSize(.small)
@@ -185,39 +204,13 @@ private struct MenuSessionSettings: View {
                 }
             }
             .disabled(session.isRunning)
-            if !session.hasAccess && !session.preferences.actions.isEmpty {
-                HStack(spacing: 7) {
-                    Image(systemName: "accessibility")
-                    Text("Allow desktop actions in Accessibility settings.")
-                        .lineLimit(1).minimumScaleFactor(0.8)
-                    Spacer(minLength: 0)
-                    Button("Settings") { AccessibilitySettings.open() }.buttonStyle(.plain)
-                }
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            }
-        }
-    }
-
-    private func settingPicker<Value: Hashable, Content: View>(
-        _ title: String,
-        symbol: String,
-        selection: Binding<Value>,
-        @ViewBuilder content: () -> Content
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Label(title, systemImage: symbol).font(.caption).foregroundStyle(.secondary)
-            Picker(title, selection: selection, content: content)
-                .labelsHidden()
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }
 
-func clockText(_ seconds: Int) -> String {
+func clockText(_ seconds: Int, includingHours: Bool = false) -> String {
     let minutes = seconds / 60
-    if minutes >= 60 { return String(format: "%d:%02d:%02d", minutes / 60, minutes % 60, seconds % 60) }
+    if includingHours || minutes >= 60 { return String(format: "%d:%02d:%02d", minutes / 60, minutes % 60, seconds % 60) }
     return String(format: "%02d:%02d", minutes, seconds % 60)
 }
 

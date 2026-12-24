@@ -102,7 +102,9 @@ final class MacDesktop: DesktopDriving {
         guard CGGetDisplaysWithPoint(point, 1, &display, &count) == .success, count > 0 else { return false }
         let bounds = CGDisplayBounds(display)
         var random = SystemRandomNumberGenerator()
-        guard let glide = PointerGlide(from: point, in: bounds, using: &random) else { return false }
+        guard let glide = PointerGlide(from: point, in: bounds,
+                                       reduceMotion: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion,
+                                       using: &random) else { return false }
         glidePointer(along: glide) { [weak self] in
             guard let self else { return false }
             return self.isIdle && self.hasAccess && self.isUnlocked && CGDisplayBounds(display) == bounds
